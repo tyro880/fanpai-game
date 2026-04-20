@@ -360,6 +360,224 @@
             transform: scale(1.05);
         }
 
+        .history-section {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            max-width: 400px;
+            padding: 0 20px;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .history-header h3 {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1rem;
+        }
+
+        .clear-history-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.7);
+            padding: 5px 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .clear-history-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .history-list {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 10px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .history-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .history-mode {
+            color: #60a5fa;
+            font-weight: bold;
+        }
+
+        .history-result {
+            font-weight: bold;
+        }
+
+        .history-result.win {
+            color: #4ade80;
+        }
+
+        .history-result.lose {
+            color: #f87171;
+        }
+
+        .history-result.draw {
+            color: #fbbf24;
+        }
+
+        .history-score {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .history-time {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.75rem;
+        }
+
+        .pause-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .pause-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        body.night-mode {
+            background: linear-gradient(135deg, #1a0a2e, #2d1b4e, #1a0a2e);
+        }
+
+        body.night-mode .menu-title {
+            text-shadow: 0 0 20px rgba(168, 85, 247, 0.8), 0 0 40px rgba(168, 85, 247, 0.5);
+        }
+
+        body.night-mode .menu-btn {
+            background: linear-gradient(135deg, #7c3aed, #a855f7);
+            box-shadow: 0 4px 15px rgba(168, 85, 247, 0.4);
+        }
+
+        body.night-mode .menu-btn:hover {
+            box-shadow: 0 6px 25px rgba(168, 85, 247, 0.6);
+        }
+
+        body.night-mode .menu-btn.theme-toggle {
+            background: linear-gradient(135deg, #f59e0b, #f97316);
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+        }
+
+        body.night-mode .menu-btn.theme-toggle:hover {
+            box-shadow: 0 6px 25px rgba(245, 158, 11, 0.6);
+        }
+
+        body.night-mode .player-name {
+            color: #e0e7ff;
+        }
+
+        body.night-mode .player-score {
+            color: #fbbf24;
+        }
+
+        body.night-mode .player-combo {
+            color: #c084fc;
+        }
+
+        body.night-mode .remaining-cards {
+            color: rgba(224, 231, 255, 0.7);
+        }
+
+        body.night-mode .turn-banner {
+            background: #1e1b4b;
+            color: #e0e7ff;
+        }
+
+        body.night-mode .modal-content {
+            background: linear-gradient(135deg, #1e1b4b, #312e81);
+        }
+
+        body.night-mode .modal-title {
+            color: #e0e7ff;
+        }
+
+        body.night-mode .modal-score {
+            color: #a5b4fc;
+        }
+
+        body.night-mode .modal-btn.primary {
+            background: linear-gradient(135deg, #7c3aed, #a855f7);
+        }
+
+        body.night-mode .modal-btn.secondary {
+            color: #a5b4fc;
+        }
+
+        body.night-mode .card-front {
+            background: linear-gradient(145deg, #4c1d95, #6d28d9);
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.night-mode .card-front::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(2px 2px at 20% 30%, white, transparent),
+                radial-gradient(2px 2px at 60% 70%, white, transparent),
+                radial-gradient(1.5px 1.5px at 50% 20%, rgba(255, 255, 255, 0.8), transparent),
+                radial-gradient(2px 2px at 80% 50%, rgba(255, 255, 255, 0.6), transparent),
+                radial-gradient(1.5px 1.5px at 30% 60%, rgba(255, 255, 255, 0.7), transparent),
+                radial-gradient(2px 2px at 70% 20%, white, transparent),
+                radial-gradient(1.5px 1.5px at 40% 80%, rgba(255, 255, 255, 0.5), transparent),
+                radial-gradient(2px 2px at 25% 45%, rgba(255, 255, 255, 0.8), transparent);
+            background-size: 100% 100%;
+            opacity: 0.8;
+        }
+
+        body.night-mode .card-front::after {
+            content: '✦';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.5rem;
+            color: rgba(255, 255, 255, 0.6);
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .card.paused .card-front::after {
+            content: '?';
+            font-size: 2.5rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
         @media (max-width: 500px) {
             .menu-title {
                 font-size: 2.5rem;
@@ -386,6 +604,16 @@
                 max-width: 320px;
                 gap: 6px;
             }
+
+            .history-section {
+                max-width: 320px;
+                padding: 0 15px;
+            }
+
+            .history-item {
+                font-size: 0.75rem;
+                padding: 6px 10px;
+            }
         }
     </style>
 </head>
@@ -395,10 +623,19 @@
         <div class="menu-buttons">
             <button class="menu-btn" onclick="startGame('pvp')">双人对战</button>
             <button class="menu-btn" onclick="startGame('pve')">人机对战</button>
+            <button class="menu-btn theme-toggle" onclick="toggleTheme()">🌙 夜间模式</button>
+        </div>
+        <div class="history-section" id="historySection">
+            <div class="history-header">
+                <h3>最近战绩</h3>
+                <button class="clear-history-btn" onclick="clearHistory()">清空</button>
+            </div>
+            <div class="history-list" id="historyList"></div>
         </div>
     </div>
 
     <div class="game-screen" id="gameScreen">
+        <div class="pause-btn" id="pauseBtn" onclick="togglePause()">⏸️ 暂停</div>
         <div class="timer-bar-container">
             <div class="timer-bar" id="timerBar"></div>
         </div>
@@ -440,6 +677,19 @@
         </div>
     </div>
 
+    <div class="modal-overlay" id="pauseModal">
+        <div class="modal-content">
+            <div class="modal-trophy">⏸️</div>
+            <div class="modal-title">游戏暂停</div>
+            <div class="modal-score">休息一下，准备好了再继续</div>
+            <div class="modal-buttons">
+                <button class="modal-btn primary" onclick="resumeGame()">继续游戏</button>
+                <button class="modal-btn secondary" onclick="restartGame()">重新开始</button>
+                <button class="modal-btn secondary" onclick="backToMenu()">返回菜单</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         const emojis = ['🍎', '🍊', '🍋', '🍇', '🍓', '🍒', '🍑', '🥝'];
         
@@ -455,8 +705,208 @@
             combos: [0, 0],
             isLocked: false,
             timer: null,
-            timerValue: 15
+            timerValue: 15,
+            isPaused: false,
+            pausedTimerValue: 15,
+            startTime: null
         };
+
+        let audioContext = null;
+
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playSound(type) {
+            initAudio();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            let frequency, duration, typeVal;
+            
+            switch(type) {
+                case 'flip':
+                    frequency = 800;
+                    duration = 0.1;
+                    typeVal = 'sine';
+                    break;
+                case 'match':
+                    frequency = 1200;
+                    duration = 0.2;
+                    typeVal = 'sine';
+                    break;
+                case 'turn':
+                    frequency = 600;
+                    duration = 0.15;
+                    typeVal = 'triangle';
+                    break;
+                case 'win':
+                    frequency = 1000;
+                    duration = 0.3;
+                    typeVal = 'sine';
+                    break;
+                default:
+                    frequency = 500;
+                    duration = 0.1;
+                    typeVal = 'sine';
+            }
+            
+            oscillator.type = typeVal;
+            oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+            
+            if (type === 'win') {
+                oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                oscillator.frequency.setValueAtTime(1000, audioContext.currentTime + 0.15);
+                oscillator.frequency.setValueAtTime(1200, audioContext.currentTime + 0.3);
+                duration = 0.5;
+            }
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('memoryGameTheme');
+            if (savedTheme === 'night') {
+                document.body.classList.add('night-mode');
+                updateThemeButton();
+            }
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('night-mode');
+            const isNight = document.body.classList.contains('night-mode');
+            localStorage.setItem('memoryGameTheme', isNight ? 'night' : 'day');
+            updateThemeButton();
+        }
+
+        function updateThemeButton() {
+            const btn = document.querySelector('.theme-toggle');
+            if (document.body.classList.contains('night-mode')) {
+                btn.innerHTML = '☀️ 日间模式';
+            } else {
+                btn.innerHTML = '🌙 夜间模式';
+            }
+        }
+
+        function togglePause() {
+            if (gameState.isPaused) {
+                resumeGame();
+            } else {
+                pauseGame();
+            }
+        }
+
+        function pauseGame() {
+            if (gameState.isPaused) return;
+            
+            gameState.isPaused = true;
+            gameState.pausedTimerValue = gameState.timerValue;
+            stopTimer();
+            
+            gameState.cardElements.forEach(card => {
+                if (!card.classList.contains('matched')) {
+                    card.classList.add('paused');
+                }
+            });
+            
+            document.getElementById('pauseModal').classList.add('show');
+        }
+
+        function resumeGame() {
+            if (!gameState.isPaused) return;
+            
+            gameState.isPaused = false;
+            document.getElementById('pauseModal').classList.remove('show');
+            
+            gameState.cardElements.forEach(card => {
+                card.classList.remove('paused');
+            });
+            
+            gameState.timerValue = gameState.pausedTimerValue;
+            startTimer();
+        }
+
+        function getHistory() {
+            const history = localStorage.getItem('memoryGameHistory');
+            return history ? JSON.parse(history) : [];
+        }
+
+        function saveHistory(gameData) {
+            let history = getHistory();
+            gameData.date = new Date().toLocaleString('zh-CN');
+            history.unshift(gameData);
+            
+            if (history.length > 5) {
+                history = history.slice(0, 5);
+            }
+            
+            localStorage.setItem('memoryGameHistory', JSON.stringify(history));
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const history = getHistory();
+            const historyList = document.getElementById('historyList');
+            
+            if (history.length === 0) {
+                historyList.innerHTML = '<div style="text-align: center; color: rgba(255,255,255,0.5); padding: 20px;">暂无战绩</div>';
+                return;
+            }
+            
+            historyList.innerHTML = history.map((item, index) => {
+                let resultClass = 'draw';
+                let resultText = '平局';
+                
+                if (item.mode === 'pve') {
+                    if (item.player1Score > item.player2Score) {
+                        resultClass = 'win';
+                        resultText = '胜利';
+                    } else if (item.player1Score < item.player2Score) {
+                        resultClass = 'lose';
+                        resultText = '失败';
+                    }
+                } else {
+                    if (item.player1Score > item.player2Score) {
+                        resultClass = 'win';
+                        resultText = '玩家1胜';
+                    } else if (item.player1Score < item.player2Score) {
+                        resultClass = 'lose';
+                        resultText = '玩家2胜';
+                    }
+                }
+                
+                return `
+                    <div class="history-item">
+                        <div>
+                            <span class="history-mode">${item.mode === 'pve' ? '人机' : '双人'}</span>
+                            <span class="history-result ${resultClass}">${resultText}</span>
+                        </div>
+                        <div class="history-score">${item.player1Score} : ${item.player2Score}</div>
+                        <div class="history-time">${item.duration}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function clearHistory() {
+            localStorage.removeItem('memoryGameHistory');
+            renderHistory();
+        }
+
+        function formatDuration(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}分${secs}秒`;
+        }
 
         function shuffle(array) {
             for (let i = array.length - 1; i > 0; i--) {
@@ -468,6 +918,7 @@
 
         function startGame(mode) {
             gameState.mode = mode;
+            gameState.startTime = Date.now();
             document.getElementById('menuScreen').style.display = 'none';
             document.getElementById('gameScreen').style.display = 'flex';
             
@@ -537,6 +988,7 @@
         }
 
         function onCardClick(index) {
+            if (gameState.isPaused) return;
             if (gameState.isLocked) return;
             if (gameState.mode === 'pve' && gameState.currentPlayer === 2) return;
             
@@ -554,6 +1006,7 @@
             
             card.classList.add('flipped');
             gameState.flippedCards.push(index);
+            playSound('flip');
             
             const emoji = gameState.cards[index];
             const existingMemory = gameState.memory.find(m => m.index === index);
@@ -579,6 +1032,7 @@
                     card1.classList.add('matched');
                     card2.classList.add('matched');
                     gameState.matchedPairs++;
+                    playSound('match');
                     
                     gameState.combos[gameState.currentPlayer - 1]++;
                     const comboPoints = gameState.combos[gameState.currentPlayer - 1];
@@ -645,6 +1099,7 @@
             gameState.currentPlayer = gameState.currentPlayer === 1 ? 2 : 1;
             updatePlayerHighlight();
             showTurnBanner();
+            playSound('turn');
             
             if (gameState.mode === 'pve' && gameState.currentPlayer === 2) {
                 setTimeout(() => {
@@ -848,6 +1303,8 @@
 
         function showGameOver() {
             stopTimer();
+            playSound('win');
+            
             const modal = document.getElementById('gameOverModal');
             const title = document.getElementById('modalTitle');
             const scoreText = document.getElementById('modalScore');
@@ -866,6 +1323,14 @@
             
             modal.classList.add('show');
             gameState.isLocked = false;
+            
+            const duration = Math.floor((Date.now() - gameState.startTime) / 1000);
+            saveHistory({
+                mode: gameState.mode,
+                player1Score: gameState.scores[0],
+                player2Score: gameState.scores[1],
+                duration: formatDuration(duration)
+            });
         }
 
         function restartGame() {
@@ -874,10 +1339,24 @@
 
         function backToMenu() {
             stopTimer();
+            gameState.isPaused = false;
             document.getElementById('gameOverModal').classList.remove('show');
+            document.getElementById('pauseModal').classList.remove('show');
             document.getElementById('gameScreen').style.display = 'none';
             document.getElementById('menuScreen').style.display = 'flex';
+            renderHistory();
         }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                if (document.getElementById('gameScreen').style.display === 'flex') {
+                    togglePause();
+                }
+            }
+        });
+
+        loadTheme();
+        renderHistory();
     </script>
 </body>
 </html>
