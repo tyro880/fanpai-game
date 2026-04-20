@@ -69,6 +69,23 @@
             padding: 10px;
         }
 
+        .timer-bar-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+
+        .timer-bar {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #22c55e, #fbbf24, #ef4444);
+            border-radius: 3px;
+            transition: width 0.1s linear;
+        }
+
         .score-bar {
             display: flex;
             justify-content: space-between;
@@ -81,14 +98,16 @@
 
         .player {
             text-align: center;
-            padding: 10px;
+            padding: 10px 20px;
             border-radius: 10px;
             transition: all 0.3s ease;
             position: relative;
+            min-width: 100px;
         }
 
         .player.active {
             background: rgba(59, 130, 246, 0.3);
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
         }
 
         .player-avatar {
@@ -261,7 +280,7 @@
             animation: scoreFloat 1s ease-out forwards;
             pointer-events: none;
             top: 0;
-            right: -30px;
+            right: -35px;
         }
 
         @keyframes scoreFloat {
@@ -380,6 +399,10 @@
     </div>
 
     <div class="game-screen" id="gameScreen">
+        <div class="timer-bar-container">
+            <div class="timer-bar" id="timerBar"></div>
+        </div>
+        
         <div class="score-bar">
             <div class="player" id="player1">
                 <div class="player-avatar">👤</div>
@@ -419,17 +442,21 @@
 
     <script>
         const emojis = ['🍎', '🍊', '🍋', '🍇', '🍓', '🍒', '🍑', '🥝'];
-        let gameMode = 'pvp';
-        let currentPlayer = 1;
-        let scores = [0, 0];
-        let flippedCards = [];
-        let matchedPairs = 0;
-        let isProcessing = false;
-        let cards = [];
         
-        let aiMemory = new Map();
-        let knownMatches = [];
-        let combos = [0, 0];
+        let gameState = {
+            mode: 'pvp',
+            currentPlayer: 1,
+            scores: [0, 0],
+            flippedCards: [],
+            matchedPairs: 0,
+            cards: [],
+            cardElements: [],
+            memory: [],
+            combos: [0, 0],
+            isLocked: false,
+            timer: null,
+            timerValue: 15
+        };
 
         function shuffle(array) {
             for (let i = array.length - 1; i > 0; i--) {
@@ -440,7 +467,7 @@
         }
 
         function startGame(mode) {
-            gameMode = mode;
+            gameState.mode = mode;
             document.getElementById('menuScreen').style.display = 'none';
             document.getElementById('gameScreen').style.display = 'flex';
             
@@ -456,14 +483,18 @@
         }
 
         function resetGame() {
-            scores = [0, 0];
-            currentPlayer = 1;
-            flippedCards = [];
-            matchedPairs = 0;
-            isProcessing = false;
-            aiMemory = new Map();
-            knownMatches = [];
-            combos = [0, 0];
+            gameState.scores = [0, 0];
+            gameState.currentPlayer = 1;
+            gameState.flippedCards = [];
+            gameState.matchedPairs = 0;
+            gameState.memory = [];
+            gameState.combos = [0, 0];
+            gameState.isLocked = false;
+            
+            if (gameState.timer) {
+                clearInterval(gameState.timer);
+                gameState.timer = null;
+            }
             
             document.getElementById('score1').textContent = '0';
             document.getElementById('score2').textContent = '0';
@@ -474,7 +505,11 @@
             
             updatePlayerHighlight();
             createCards();
-            showTurnBanner();
+            
+            setTimeout(() => {
+                showTurnBanner();
+                startTimer();
+            }, 100);
         }
 
         function createCards() {
@@ -483,7 +518,8 @@
             
             let cardEmojis = [...emojis, ...emojis];
             cardEmojis = shuffle(cardEmojis);
-            cards = cardEmojis;
+            gameState.cards = cardEmojis;
+            gameState.cardElements = [];
             
             cardEmojis.forEach((emoji, index) => {
                 const card = document.createElement('div');
@@ -494,102 +530,88 @@
                     <div class="card-face card-front"></div>
                     <div class="card-face card-back">${emoji}</div>
                 `;
-                card.addEventListener('click', () => flipCard(card));
+                card.addEventListener('click', () => onCardClick(index));
                 cardGrid.appendChild(card);
+                gameState.cardElements.push(card);
             });
         }
 
-        function flipCard(card) {
-            if (isProcessing) return;
-            if (card.classList.contains('flipped')) return;
-            if (card.classList.contains('matched')) return;
-            if (flippedCards.length >= 2) return;
+        function onCardClick(index) {
+            if (gameState.isLocked) return;
+            if (gameState.mode === 'pve' && gameState.currentPlayer === 2) return;
             
-            if (gameMode === 'pve' && currentPlayer === 2) return;
+            const card = gameState.cardElements[index];
+            if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+            if (gameState.flippedCards.length >= 2) return;
+            
+            resetTimer();
+            flipCardInternal(index);
+        }
+
+        function flipCardInternal(index) {
+            const card = gameState.cardElements[index];
+            if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
             
             card.classList.add('flipped');
-            flippedCards.push(card);
+            gameState.flippedCards.push(index);
             
-            const index = parseInt(card.dataset.index);
-            const emoji = card.dataset.emoji;
-            
-            if (gameMode === 'pve') {
-                aiMemory.set(emoji, aiMemory.get(emoji) || new Set());
-                aiMemory.get(emoji).add(index);
-                
-                checkKnownMatches(emoji, index);
+            const emoji = gameState.cards[index];
+            const existingMemory = gameState.memory.find(m => m.index === index);
+            if (!existingMemory) {
+                gameState.memory.push({ index, emoji });
             }
             
-            if (flippedCards.length === 2) {
-                isProcessing = true;
+            if (gameState.flippedCards.length === 2) {
+                gameState.isLocked = true;
+                stopTimer();
                 checkMatch();
             }
         }
 
-        function checkKnownMatches(emoji, index) {
-            const indices = aiMemory.get(emoji);
-            if (indices && indices.size >= 2) {
-                const indicesArray = Array.from(indices);
-                const cardElements = document.querySelectorAll('.card');
-                
-                const card1 = cardElements[indicesArray[0]];
-                const card2 = cardElements[indicesArray[1]];
-                
-                if (!card1.classList.contains('matched') && !card2.classList.contains('matched')) {
-                    const matchKey = indicesArray.sort().join(',');
-                    if (!knownMatches.includes(matchKey)) {
-                        knownMatches.push(matchKey);
-                    }
-                }
-            }
-        }
-
         function checkMatch() {
-            const [card1, card2] = flippedCards;
+            const [idx1, idx2] = gameState.flippedCards;
+            const card1 = gameState.cardElements[idx1];
+            const card2 = gameState.cardElements[idx2];
             const match = card1.dataset.emoji === card2.dataset.emoji;
             
             setTimeout(() => {
                 if (match) {
                     card1.classList.add('matched');
                     card2.classList.add('matched');
-                    matchedPairs++;
+                    gameState.matchedPairs++;
                     
-                    combos[currentPlayer - 1]++;
-                    const comboPoints = combos[currentPlayer - 1];
-                    scores[currentPlayer - 1] += comboPoints;
-                    document.getElementById(`score${currentPlayer}`).textContent = scores[currentPlayer - 1];
+                    gameState.combos[gameState.currentPlayer - 1]++;
+                    const comboPoints = gameState.combos[gameState.currentPlayer - 1];
+                    gameState.scores[gameState.currentPlayer - 1] += comboPoints;
+                    document.getElementById(`score${gameState.currentPlayer}`).textContent = gameState.scores[gameState.currentPlayer - 1];
                     
-                    const comboEl = document.getElementById(`combo${currentPlayer}`);
+                    const comboEl = document.getElementById(`combo${gameState.currentPlayer}`);
                     if (comboPoints > 1) {
                         comboEl.textContent = `连击 x${comboPoints}`;
                     } else {
                         comboEl.textContent = '';
                     }
                     
-                    showScorePopup(currentPlayer, comboPoints);
+                    showScorePopup(gameState.currentPlayer, comboPoints);
+                    document.getElementById('remainingCount').textContent = 8 - gameState.matchedPairs;
                     
-                    const emoji = card1.dataset.emoji;
-                    if (aiMemory.has(emoji)) {
-                        const indices = aiMemory.get(emoji);
-                        const matchKey = Array.from(indices).sort().join(',');
-                        knownMatches = knownMatches.filter(k => k !== matchKey);
-                    }
-                    
-                    document.getElementById('remainingCount').textContent = 8 - matchedPairs;
-                    
-                    if (matchedPairs === 8) {
+                    if (gameState.matchedPairs === 8) {
                         setTimeout(showGameOver, 500);
                     } else {
-                        flippedCards = [];
-                        isProcessing = false;
+                        gameState.flippedCards = [];
+                        gameState.isLocked = false;
                         
-                        if (gameMode === 'pve' && currentPlayer === 2) {
-                            setTimeout(aiTurn, 1000);
+                        if (gameState.mode === 'pve' && gameState.currentPlayer === 2) {
+                            setTimeout(() => {
+                                startAITurn();
+                            }, 1000);
+                        } else {
+                            startTimer();
                         }
                     }
                 } else {
-                    combos[currentPlayer - 1] = 0;
-                    document.getElementById(`combo${currentPlayer}`).textContent = '';
+                    gameState.combos[gameState.currentPlayer - 1] = 0;
+                    document.getElementById(`combo${gameState.currentPlayer}`).textContent = '';
                     
                     card1.classList.add('shake');
                     card2.classList.add('shake');
@@ -597,8 +619,8 @@
                     setTimeout(() => {
                         card1.classList.remove('flipped', 'shake');
                         card2.classList.remove('flipped', 'shake');
-                        flippedCards = [];
-                        isProcessing = false;
+                        gameState.flippedCards = [];
+                        gameState.isLocked = false;
                         
                         switchPlayer();
                     }, 500);
@@ -620,18 +642,22 @@
         }
 
         function switchPlayer() {
-            currentPlayer = currentPlayer === 1 ? 2 : 1;
+            gameState.currentPlayer = gameState.currentPlayer === 1 ? 2 : 1;
             updatePlayerHighlight();
             showTurnBanner();
             
-            if (gameMode === 'pve' && currentPlayer === 2) {
-                setTimeout(aiTurn, 1000);
+            if (gameState.mode === 'pve' && gameState.currentPlayer === 2) {
+                setTimeout(() => {
+                    startAITurn();
+                }, 500);
+            } else {
+                startTimer();
             }
         }
 
         function updatePlayerHighlight() {
             document.querySelectorAll('.player').forEach((p, i) => {
-                if (i + 1 === currentPlayer) {
+                if (i + 1 === gameState.currentPlayer) {
                     p.classList.add('active');
                 } else {
                     p.classList.remove('active');
@@ -643,10 +669,14 @@
             const banner = document.getElementById('turnBanner');
             banner.classList.remove('show', 'fade-out');
             
-            let name = currentPlayer === 1 ? '玩家1' : 
-                       (gameMode === 'pve' ? '电脑' : '玩家2');
+            let text;
+            if (gameState.currentPlayer === 1) {
+                text = '玩家回合';
+            } else {
+                text = gameState.mode === 'pve' ? '电脑思考中' : '玩家2回合';
+            }
             
-            banner.textContent = `轮到 ${name}`;
+            banner.textContent = text;
             
             requestAnimationFrame(() => {
                 banner.classList.add('show');
@@ -660,74 +690,182 @@
             }, 1000);
         }
 
-        function aiTurn() {
-            if (matchedPairs === 8 || isProcessing) return;
+        function startTimer() {
+            gameState.timerValue = 15;
+            updateTimerBar();
             
-            isProcessing = true;
+            if (gameState.timer) {
+                clearInterval(gameState.timer);
+            }
             
-            let firstCardIndex, secondCardIndex;
+            gameState.timer = setInterval(() => {
+                gameState.timerValue -= 0.1;
+                updateTimerBar();
+                
+                if (gameState.timerValue <= 0) {
+                    stopTimer();
+                    onTimeout();
+                }
+            }, 100);
+        }
+
+        function stopTimer() {
+            if (gameState.timer) {
+                clearInterval(gameState.timer);
+                gameState.timer = null;
+            }
+        }
+
+        function resetTimer() {
+            gameState.timerValue = 15;
+            updateTimerBar();
+        }
+
+        function updateTimerBar() {
+            const percentage = (gameState.timerValue / 15) * 100;
+            document.getElementById('timerBar').style.width = percentage + '%';
+        }
+
+        function onTimeout() {
+            if (gameState.isLocked) return;
+            if (gameState.mode === 'pve' && gameState.currentPlayer === 2) return;
             
-            if (knownMatches.length > 0) {
-                const matchKey = knownMatches[0];
-                [firstCardIndex, secondCardIndex] = matchKey.split(',').map(Number);
-            } else {
+            const unmatchedIndices = [];
+            gameState.cardElements.forEach((card, i) => {
+                if (!card.classList.contains('matched') && !card.classList.contains('flipped')) {
+                    unmatchedIndices.push(i);
+                }
+            });
+            
+            if (unmatchedIndices.length > 0) {
+                const randomIndex = unmatchedIndices[Math.floor(Math.random() * unmatchedIndices.length)];
+                flipCardInternal(randomIndex);
+            }
+        }
+
+        function startAITurn() {
+            if (gameState.matchedPairs === 8 || gameState.isLocked) return;
+            
+            startTimer();
+            setTimeout(() => {
+                aiFlipFirstCard();
+            }, 800);
+        }
+
+        function aiFlipFirstCard() {
+            if (gameState.matchedPairs === 8 || gameState.isLocked) return;
+            
+            let firstIndex = null;
+            
+            for (let i = 0; i < gameState.memory.length; i++) {
+                for (let j = i + 1; j < gameState.memory.length; j++) {
+                    if (gameState.memory[i].emoji === gameState.memory[j].emoji) {
+                        const idx1 = gameState.memory[i].index;
+                        const idx2 = gameState.memory[j].index;
+                        const card1 = gameState.cardElements[idx1];
+                        const card2 = gameState.cardElements[idx2];
+                        
+                        if (!card1.classList.contains('matched') && !card2.classList.contains('matched')) {
+                            firstIndex = idx1;
+                            break;
+                        }
+                    }
+                }
+                if (firstIndex !== null) break;
+            }
+            
+            if (firstIndex === null) {
                 const unmatchedIndices = [];
-                document.querySelectorAll('.card').forEach((card, i) => {
+                gameState.cardElements.forEach((card, i) => {
                     if (!card.classList.contains('matched') && !card.classList.contains('flipped')) {
                         unmatchedIndices.push(i);
                     }
                 });
                 
-                firstCardIndex = unmatchedIndices[Math.floor(Math.random() * unmatchedIndices.length)];
-                
-                const firstEmoji = cards[firstCardIndex];
-                if (aiMemory.has(firstEmoji) && aiMemory.get(firstEmoji).size >= 2) {
-                    const indices = Array.from(aiMemory.get(firstEmoji));
-                    secondCardIndex = indices.find(i => i !== firstCardIndex);
-                }
-                
-                if (secondCardIndex === undefined) {
-                    const remaining = unmatchedIndices.filter(i => i !== firstCardIndex);
-                    secondCardIndex = remaining[Math.floor(Math.random() * remaining.length)];
+                if (unmatchedIndices.length > 0) {
+                    firstIndex = unmatchedIndices[Math.floor(Math.random() * unmatchedIndices.length)];
                 }
             }
             
-            const cardElements = document.querySelectorAll('.card');
-            const firstCard = cardElements[firstCardIndex];
-            const secondCard = cardElements[secondCardIndex];
+            if (firstIndex !== null) {
+                flipCardInternal(firstIndex);
+                
+                setTimeout(() => {
+                    aiFlipSecondCard(firstIndex);
+                }, 800);
+            }
+        }
+
+        function aiFlipSecondCard(firstIndex) {
+            if (gameState.matchedPairs === 8 || gameState.isLocked) return;
             
-            setTimeout(() => {
-                if (!firstCard.classList.contains('matched')) {
-                    firstCard.click();
-                }
-            }, 800);
+            const firstEmoji = gameState.cards[firstIndex];
+            let secondIndex = null;
             
-            setTimeout(() => {
-                if (!secondCard.classList.contains('matched') && flippedCards.length < 2) {
-                    secondCard.click();
+            for (const mem of gameState.memory) {
+                if (mem.index !== firstIndex && mem.emoji === firstEmoji) {
+                    const card = gameState.cardElements[mem.index];
+                    if (!card.classList.contains('matched') && !card.classList.contains('flipped')) {
+                        secondIndex = mem.index;
+                        break;
+                    }
                 }
-            }, 1800);
+            }
+            
+            if (secondIndex === null) {
+                const unmatchedIndices = [];
+                gameState.cardElements.forEach((card, i) => {
+                    if (i !== firstIndex && !card.classList.contains('matched') && !card.classList.contains('flipped')) {
+                        unmatchedIndices.push(i);
+                    }
+                });
+                
+                if (unmatchedIndices.length > 0) {
+                    secondIndex = unmatchedIndices[Math.floor(Math.random() * unmatchedIndices.length)];
+                }
+            }
+            
+            if (secondIndex !== null) {
+                flipCardInternal(secondIndex);
+                
+                setTimeout(() => {
+                    checkAfterAIMove();
+                }, 1000);
+            }
+        }
+
+        function checkAfterAIMove() {
+            if (gameState.mode === 'pve' && 
+                gameState.currentPlayer === 2 && 
+                !gameState.isLocked && 
+                gameState.matchedPairs < 8) {
+                
+                setTimeout(() => {
+                    startAITurn();
+                }, 800);
+            }
         }
 
         function showGameOver() {
+            stopTimer();
             const modal = document.getElementById('gameOverModal');
             const title = document.getElementById('modalTitle');
             const scoreText = document.getElementById('modalScore');
             
             let result;
-            if (scores[0] > scores[1]) {
-                result = gameMode === 'pve' ? '🎉 你赢了！' : '🎉 玩家1 获胜！';
-            } else if (scores[0] < scores[1]) {
-                result = gameMode === 'pve' ? '😢 电脑赢了！' : '🎉 玩家2 获胜！';
+            if (gameState.scores[0] > gameState.scores[1]) {
+                result = gameState.mode === 'pve' ? '🎉 你赢了！' : '🎉 玩家1 获胜！';
+            } else if (gameState.scores[0] < gameState.scores[1]) {
+                result = gameState.mode === 'pve' ? '😢 电脑赢了！' : '🎉 玩家2 获胜！';
             } else {
                 result = '🤝 平局！';
             }
             
             title.textContent = result;
-            scoreText.textContent = `最终比分 - 玩家1: ${scores[0]} 分 vs ${gameMode === 'pve' ? '电脑' : '玩家2'}: ${scores[1]} 分`;
+            scoreText.textContent = `最终比分 - 玩家1: ${gameState.scores[0]} 分 vs ${gameState.mode === 'pve' ? '电脑' : '玩家2'}: ${gameState.scores[1]} 分`;
             
             modal.classList.add('show');
-            isProcessing = false;
+            gameState.isLocked = false;
         }
 
         function restartGame() {
@@ -735,6 +873,7 @@
         }
 
         function backToMenu() {
+            stopTimer();
             document.getElementById('gameOverModal').classList.remove('show');
             document.getElementById('gameScreen').style.display = 'none';
             document.getElementById('menuScreen').style.display = 'flex';
